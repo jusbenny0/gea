@@ -42,4 +42,15 @@ describe('reactiveText – nullish / || semantics', () => {
     reactiveText(marker, createDisposer(), s, () => [s.v && 'x', true, 0, 'a'])
     assert.equal(host.textContent, '0a')
   })
+
+  it('skips booleans and nullish values in nested arrays', async () => {
+    const s = new Store({ v: [[false]] as unknown[] }) as { v: unknown[] }
+    const host = document.createElement('div')
+    const marker = host.appendChild(document.createComment(''))
+    reactiveText(marker, createDisposer(), s, () => s.v)
+    assert.equal(host.textContent, '')
+    s.v = [[true, null, 0, [false, 'a']], undefined, 'b']
+    await flush()
+    assert.equal(host.textContent, '0ab')
+  })
 })

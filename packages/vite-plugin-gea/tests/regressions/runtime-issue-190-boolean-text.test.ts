@@ -170,3 +170,67 @@ test('issue #190: boolean props of a static function component render nothing', 
     restoreDom()
   }
 })
+
+test('issue #190: a bare branch value named like the generated temporary still renders', async () => {
+  const restoreDom = installDom()
+
+  try {
+    const { view, text } = await render(
+      'Issue190BranchName',
+      `
+        import { Component } from '@geajs/core'
+
+        const __v = 'ok'
+        const __v1 = { label: 'member' }
+
+        export default class App extends Component {
+          show = false
+
+          template() {
+            return (
+              <div>
+                <i id="name">{this.show ? <b>x</b> : __v}</i>
+                <i id="member">{this.show ? <b>x</b> : __v1.label}</i>
+              </div>
+            )
+          }
+        }
+      `,
+    )
+
+    assert.equal(text('name'), 'ok')
+    assert.equal(text('member'), 'member')
+
+    view.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('issue #190: a symbol in a bare branch renders its description', async () => {
+  const restoreDom = installDom()
+
+  try {
+    const { view, text } = await render(
+      'Issue190BranchSymbol',
+      `
+        import { Component } from '@geajs/core'
+
+        export default class App extends Component {
+          show = false
+          value = Symbol('label')
+
+          template() {
+            return <div><i id="symbol">{this.show ? <b>x</b> : this.value}</i></div>
+          }
+        }
+      `,
+    )
+
+    assert.equal(text('symbol'), 'Symbol(label)')
+
+    view.dispose()
+  } finally {
+    restoreDom()
+  }
+})
